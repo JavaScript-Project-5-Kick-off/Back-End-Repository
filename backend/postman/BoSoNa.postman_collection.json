@@ -1,0 +1,80 @@
+{
+  "info": {
+    "name": "BoSoNa API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base", "value": "http://localhost:3000" },
+    { "key": "code", "value": "BSN-XXXXXX" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    { "name": "Health", "request": { "method": "GET", "url": "{{base}}/api/health" } },
+    { "name": "List cities", "request": { "method": "GET", "url": "{{base}}/api/cities" } },
+    { "name": "Search trips", "request": { "method": "GET", "url": "{{base}}/api/trips?from=Phnom Penh&to=Siem Reap&passengers=1" } },
+    { "name": "Trip seats", "request": { "method": "GET", "url": "{{base}}/api/trips/1/seats" } },
+    {
+      "name": "Create booking",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('201 Created', () => pm.response.to.have.status(201));",
+        "pm.collectionVariables.set('code', pm.response.json().code);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base}}/api/bookings",
+        "body": { "mode": "raw", "raw": "{\n  \"tripId\": 1,\n  \"seats\": [5, 6],\n  \"name\": \"Test Passenger\",\n  \"phone\": \"012345678\",\n  \"email\": \"test@example.com\"\n}" }
+      }
+    },
+    {
+      "name": "Book the same seat again (expect 409)",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('409 Conflict', () => pm.response.to.have.status(409));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base}}/api/bookings",
+        "body": { "mode": "raw", "raw": "{\n  \"tripId\": 1,\n  \"seats\": [5],\n  \"name\": \"Other Passenger\",\n  \"phone\": \"098765432\"\n}" }
+      }
+    },
+    { "name": "Check booking status", "request": { "method": "GET", "url": "{{base}}/api/bookings/{{code}}" } },
+    { "name": "Cancel booking", "request": { "method": "POST", "url": "{{base}}/api/bookings/{{code}}/cancel" } },
+    {
+      "name": "Send contact message",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base}}/api/contact",
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test\",\n  \"email\": \"test@example.com\",\n  \"message\": \"Hello BoSoNa\"\n}" }
+      }
+    },
+    {
+      "name": "Register customer",
+      "event": [{"listen":"test","script":{"exec":["pm.test('201 or 409', () => pm.expect([201,409]).to.include(pm.response.code));"]}}],
+      "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{base}}/api/auth/register","body":{"mode":"raw","raw":"{\n \"name\":\"Postman Customer\",\n \"email\":\"postman@bosona.test\",\n \"password\":\"customer123\"\n}"}}
+    },
+    {
+      "name": "Login customer",
+      "event":[{"listen":"test","script":{"exec":["pm.test('200 Login', () => pm.response.to.have.status(200));","pm.collectionVariables.set('token', pm.response.json().token);"]}}],
+      "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{base}}/api/auth/login","body":{"mode":"raw","raw":"{\n \"email\":\"customer@bosona.test\",\n \"password\":\"customer123\"\n}"}}
+    },
+    {"name":"Auth me","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/api/auth/me"}},
+    {"name":"My bookings","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/api/bookings/my"}},
+    {"name":"List buses","request":{"method":"GET","url":"{{base}}/api/buses"}},
+    {"name":"List routes","request":{"method":"GET","url":"{{base}}/api/routes"}},
+    {"name":"List schedules","request":{"method":"GET","url":"{{base}}/api/schedules"}},
+    {
+      "name":"Login company",
+      "event":[{"listen":"test","script":{"exec":["pm.test('200 Company login',()=>pm.response.to.have.status(200));","pm.collectionVariables.set('token',pm.response.json().token);"]}}],
+      "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{base}}/api/auth/login","body":{"mode":"raw","raw":"{\n \"email\":\"company@bosona.test\",\n \"password\":\"company123\"\n}"}}
+    },
+    {"name":"Company bookings","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/api/company/bookings"}},
+    {
+      "name":"Login admin",
+      "event":[{"listen":"test","script":{"exec":["pm.test('200 Admin login',()=>pm.response.to.have.status(200));","pm.collectionVariables.set('token',pm.response.json().token);"]}}],
+      "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{base}}/api/auth/login","body":{"mode":"raw","raw":"{\n \"email\":\"admin@bosona.test\",\n \"password\":\"admin123\"\n}"}}
+    },
+    {"name":"Admin reports","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/api/admin/reports"}},
+    {"name":"Admin users","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/api/admin/users"}},
+    {"name":"Admin companies","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{base}}/api/admin/companies"}}
+  ]
+}
