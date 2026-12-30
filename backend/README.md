@@ -25,7 +25,10 @@ DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=
 DB_NAME=bosona
+SESSION_SECRET=replace-with-a-long-random-secret
 ```
+
+Set `SESSION_SECRET` to a long, random value and keep it private. Session tokens are signed and remain valid across API restarts while this value stays unchanged. If it is unset, the API generates a random secret and warns that sessions will reset when the API restarts.
 
 Start the database, then initialize the schema and development sample data:
 
@@ -52,13 +55,13 @@ Passwords are stored as salted Scrypt hashes. The credentials are for local deve
 
 ## Authentication and access
 
-Register with `POST /api/auth/register` to create a customer account. Log in using `POST /api/auth/login`; authenticated endpoints use the returned token:
+Register with `POST /api/auth/register` to create a customer account. Log in using `POST /api/auth/login`; authenticated endpoints use the returned token, which expires after seven days:
 
 ```http
 Authorization: Bearer <token>
 ```
 
-Company accounts can manage their own buses and schedules and view company bookings. Admin endpoints are restricted to the admin role. Demo sessions are held in server memory and are cleared when the API restarts; use persistent sessions and production-grade security before deployment.
+Company accounts can manage their own buses and schedules and view company bookings. Admin endpoints are restricted to the admin role.
 
 The admin finance report treats paid booking payments as income, records expenses entered by administrators, and calculates net outcome as income minus expenses. On an existing database, the first finance API request creates the expenses table if it is missing; it does not reset existing tables or data.
 
