@@ -76,9 +76,13 @@ The admin finance report treats paid booking payments as income, records expense
 
 Import the collection into Postman and set its `base` variable if the API is not at `http://localhost:3000`. Seeded trip IDs and seat availability change as trips pass or seats are booked, so choose an upcoming trip and a free seat when running booking examples.
 
-## Main files
+## File structure
 
-- `server/server.js` - Express routes and role/access rules.
+- `server/server.js` - Starts the Express API server.
+- `server/app.js` - Configures Express middleware and mounts the API routes.
+- `server/routes/` - Defines the API endpoints, grouped by feature; admin endpoints are in `server/routes/admin/`.
+- `server/lib/` - Shared helpers for HTTP handling, trip queries, and finance.
+- `server/middleware/` - Request middleware, including authentication and role checks.
 - `server/db.js` - MySQL connection pool.
 - `server/schema.sql` - database and table definitions.
 - `server/seed.js` - development schema reset and sample data.
