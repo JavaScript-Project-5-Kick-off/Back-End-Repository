@@ -25,7 +25,10 @@ DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=
 DB_NAME=bosona
+SESSION_SECRET=replace-with-a-long-random-secret
 ```
+
+Set `SESSION_SECRET` to a long, random value and keep it private. Session tokens are signed and remain valid across API restarts while this value stays unchanged. If it is unset, the API generates a random secret and warns that sessions will reset when the API restarts.
 
 Start the database, then initialize the schema and development sample data:
 
@@ -52,13 +55,13 @@ Passwords are stored as salted Scrypt hashes. The credentials are for local deve
 
 ## Authentication and access
 
-Register with `POST /api/auth/register` to create a customer account. Log in using `POST /api/auth/login`; authenticated endpoints use the returned token:
+Register with `POST /api/auth/register` to create a customer account. Log in using `POST /api/auth/login`; authenticated endpoints use the returned token, which expires after seven days:
 
 ```http
 Authorization: Bearer <token>
 ```
 
-Company accounts can manage their own buses and schedules and view company bookings. Admin endpoints are restricted to the admin role. Demo sessions are held in server memory and are cleared when the API restarts; use persistent sessions and production-grade security before deployment.
+Company accounts can manage their own buses and schedules and view company bookings. Admin endpoints are restricted to the admin role.
 
 The admin finance report treats paid booking payments as income, records expenses entered by administrators, and calculates net outcome as income minus expenses. On an existing database, the first finance API request creates the expenses table if it is missing; it does not reset existing tables or data.
 
@@ -76,9 +79,13 @@ The admin finance report treats paid booking payments as income, records expense
 
 Import the collection into Postman and set its `base` variable if the API is not at `http://localhost:3000`. Seeded trip IDs and seat availability change as trips pass or seats are booked, so choose an upcoming trip and a free seat when running booking examples.
 
-## Main files
+## File structure
 
-- `server/server.js` - Express routes and role/access rules.
+- `server/server.js` - Starts the Express API server.
+- `server/app.js` - Configures Express middleware and mounts the API routes.
+- `server/routes/` - Defines the API endpoints, grouped by feature; admin endpoints are in `server/routes/admin/`.
+- `server/lib/` - Shared helpers for HTTP handling, trip queries, and finance.
+- `server/middleware/` - Request middleware, including authentication and role checks.
 - `server/db.js` - MySQL connection pool.
 - `server/schema.sql` - database and table definitions.
 - `server/seed.js` - development schema reset and sample data.
